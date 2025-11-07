@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo API Netflix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan Color Palette dari Gambar Anda */
+        :root {
+            --bg-darkest: #520307;
+            --bg-dark: #83050B;
+            --border-red: #B40710;
+            --netflix-red: #E50914;
+            --text-light: #FB8C92;
+            --text-white: #FFFFFF;
+            --success-green: #28a745;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-darkest);
+            color: var(--text-white);
+            margin: 0;
+            padding: 12px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--netflix-red);
+            margin: 8px 0 16px;
+            font-size: 20px;
+        }
+
+        /* Grid compact: dua kolom responsif */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 12px;
+        }
+
+        /* Styling Kartu Simulasi (lebih compact) */
+        .simulation-card {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-red);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 0;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h3 {
+            margin: 0;
+            color: var(--text-white);
+            font-size: 15px;
+        }
+
+        .description {
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .description code {
+            background-color: var(--bg-darkest);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        /* Styling Form (compact) */
+        .input-group {
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-light);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 13px;
+            background-color: var(--bg-darkest);
+            border: 1px solid var(--border-red);
+            border-radius: 4px;
+            color: var(--text-white);
+        }
+
+        /* Tombol lebih kecil, tidak full-width */
+        button {
+            padding: 10px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-white);
+            background-color: var(--netflix-red);
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: filter 0.15s;
+            align-self: start;
+            min-width: 160px;
+        }
+
+        button:hover { filter: brightness(1.08); }
+
+        /* Styling Kotak Respons (compact) */
+        .response {
+            display: none; /* Sembunyi by default */
+            margin-top: 8px;
+            border-radius: 4px;
+            background-color: var(--bg-darkest);
+            border: 1px solid var(--border-red);
+            overflow: hidden;
+        }
+
+        .response h4 {
+            font-size: 12px;
+            margin: 0;
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border-red);
+        }
+
+        .response h4.success { color: var(--success-green); }
+
+        .response pre {
+            margin: 0;
+            padding: 10px;
+            color: var(--text-light);
+            background-color: #00000022;
+            overflow: auto;
+            max-height: 120px; /* batasi tinggi agar tidak perlu scroll panjang pada halaman */
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        /* Small screens adjust */
+        @media (max-width: 420px) {
+            h1 { font-size: 18px; }
+            .cards { gap: 10px; }
+            button { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Visualisasi Alur API Netflix (Demo)</h1>
+
+        <div class="cards">
+            <div class="simulation-card">
+                <h3>Simulasi Pembayaran Langganan</h3>
+                <p class="description">Alur ini memanggil <code>Payment Gateway API</code>. Di backend, <code>Billing Context</code> akan membuat Invoice dan meng-update status <code>Subscription</code>.</p>
+                
+                <div class="input-group">
+                    <label for="payment-method">Metode Pembayaran</label>
+                    <select id="payment-method">
+                        <option value="Visa **** 1234">Visa **** 1234</option>
+                        <option value="MasterCard **** 5678">MasterCard **** 5678</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="payment-amount">Jumlah</label>
+                    <input type="text" id="payment-amount" value="186000" readonly>
+                </div>
+                
+                <button id="btn-payment">Bayar Langganan</button>
+
+                <div class="response" id="res-payment">
+                    <h4 class="success">Payment - [Success]</h4>
+                    <pre><code id="code-payment"></code></pre>
+                </div>
+            </div>
+
+            <div class="simulation-card">
+                <h3>Simulasi Aktivasi via Mitra</h3>
+                <p class="description">Alur ini memanggil <code>Partner Provisioning API</code>. Di backend, <code>Billing Context</code> dan <code>Identity Context</code> akan membuat/meng-link akun.</p>
+                
+                <div class="input-group">
+                    <label for="partner-name">Mitra</label>
+                    <select id="partner-name">
+                        <option value="Telkomsel">Telkomsel</option>
+                        <option value="IndiHome">IndiHome</option>
+                        <option value="Smart TV">Smart TV</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="partner-id">ID Pelanggan Mitra</label>
+                    <input type="text" id="partner-id" value="TSEL-0812345678">
+                </div>
+                
+                <button id="btn-partner">Aktivasi Akun Mitra</button>
+
+                <div class="response" id="res-partner">
+                    <h4 class="success">Provisioning - [Success]</h4>
+                    <pre><code id="code-partner"></code></pre>
+                </div>
+            </div>
+            
+            <div class="simulation-card">
+                <h3>Simulasi Komunikasi (Email Reset)</h3>
+                <p class="description">Alur ini memanggil <code>Transactional Comms API</code>. Di backend, <code>Identity Context</code> akan memvalidasi email dan mengirim link.</p>
+                
+                <div class="input-group">
+                    <label for="comms-email">Email Pengguna</label>
+                    <input type="email" id="comms-email" value="pengguna@email.com">
+                </div>
+                
+                <button id="btn-comms">Kirim Email Reset</button>
+
+                <div class="response" id="res-comms">
+                    <h4 class="success">Email - [Success]</h4>
+                    <pre><code id="code-comms"></code></pre>
+                </div>
+            </div>
+            
+            <div class="simulation-card">
+                <h3>Simulasi Social Sign-In (OAuth)</h3>
+                <p class="description">Alur ini memanggil <code>Social Sign-In (OAuth) API</code>. Di backend, <code>Identity Context</code> akan memvalidasi token dan membuat sesi login.</p>
+                
+                <div class="input-group">
+                    <label for="social-provider">Login dengan</label>
+                    <select id="social-provider">
+                        <option value="Google">Google</option>
+                        <option value="Apple">Apple</option>
+                    </select>
+                </div>
+                
+                <button id="btn-social">Simulasikan Login</button>
+
+                <div class="response" id="res-social">
+                    <h4 class="success">Login - [Success]</h4>
+                    <pre><code id="code-social"></code></pre>
+                </div>
+            </div>
+            
+            <div class="simulation-card">
+                <h3>Simulasi Upload Konten (CDN)</h3>
+                <p class="description">Alur ini memanggil <code>CDN Management API</code>. Di backend, <code>Catalog Context</code> akan memproses dan mendorong file ke *edge servers*.</p>
+                
+                <div class="input-group">
+                    <label for="cdn-file">Nama File Video</label>
+                    <input type="text" id="cdn-file" value="stranger_things_s5_e1_final.mkv">
+                </div>
+                <div class="input-group">
+                    <label for="cdn-region">Wilayah Target</label>
+                    <input type="text" id="cdn-region" value="Global" readonly>
+                </div>
+                
+                <button id="btn-cdn">Upload Konten ke CDN</button>
+
+                <div class="response" id="res-cdn">
+                    <h4 class="success">CDN Upload - [Success]</h4>
+                    <pre><code id="code-cdn"></code></pre>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Fungsi helper untuk menampilkan respons
+        function showResponse(responseElId, codeElId, data) {
+            const responseEl = document.getElementById(responseElId);
+            const codeEl = document.getElementById(codeElId);
+            
+            codeEl.textContent = JSON.stringify(data, null, 2);
+            responseEl.style.display = 'block';
+        }
+
+        // 1. Event Listener Pembayaran
+        document.getElementById('btn-payment').addEventListener('click', function() {
+            const method = document.getElementById('payment-method').value;
+            const amount = document.getElementById('payment-amount').value;
+            
+            const responseData = {
+              "transaction_id": `PAY-${Date.now()}`,
+              "status": "PAID",
+              "message": `message: "Billing Context & Payment Gateway API dipanggil."`,
+              "amount": {
+                "value": parseInt(amount),
+                "currency": "IDR"
+              },
+              "method": method,
+              "subscription_status": "ACTIVE"
+            };
+            
+            showResponse('res-payment', 'code-payment', responseData);
+        });
+
+        // 2. Event Listener Mitra
+        document.getElementById('btn-partner').addEventListener('click', function() {
+            const partner = document.getElementById('partner-name').value;
+            const partnerId = document.getElementById('partner-id').value;
+            
+            const responseData = {
+              "provision_id": `PROV-${Date.now()}`,
+              "status": "Success",
+              "message": `message: "Identity Context & Billing Context dipanggil."`,
+              "user_id": `USER-${Math.floor(Math.random() * 10000)}`,
+              "partner_info": {
+                "name": partner,
+                "customer_id": partnerId
+              },
+              "subscription_status": "ACTIVE_VIA_PARTNER"
+            };
+            
+            showResponse('res-partner', 'code-partner', responseData);
+        });
+        
+        // 3. Event Listener Komunikasi
+        document.getElementById('btn-comms').addEventListener('click', function() {
+            const email = document.getElementById('comms-email').value;
+            
+            const responseData = {
+              "delivery_id": `EMAIL-${Date.now()}`,
+              "status": "Sent",
+              "message": `message: "Identity Context & Transactional Comms API dipanggil."`,
+              "recipient": email,
+              "type": "PASSWORD_RESET"
+            };
+            
+            showResponse('res-comms', 'code-comms', responseData);
+        });
+        
+        // 4. Event Listener Social
+        document.getElementById('btn-social').addEventListener('click', function() {
+            const provider = document.getElementById('social-provider').value;
+            
+            const responseData = {
+              "session_id": `SESS-${Date.now()}`,
+              "status": "Success",
+              "message": `message: "Identity Context & Social Sign-In API dipanggil."`,
+              "user_id": `USER-${Math.floor(Math.random() * 10000)}`,
+              "provider": provider,
+              "token": "JWT_TOKEN_abc123xyz..."
+            };
+            
+            showResponse('res-social', 'code-social', responseData);
+        });
+        
+        // 5. Event Listener CDN
+        document.getElementById('btn-cdn').addEventListener('click', function() {
+            const file = document.getElementById('cdn-file').value;
+            
+            const responseData = {
+              "upload_id": `CDN-${Date.now()}`,
+              "status": "DISTRIBUTED_GLOBALLY",
+              "message": `message: "Catalog Context & CDN Management API dipanggil."`,
+              "file_name": file,
+              "content_id": `CID-${Math.floor(Math.random() * 10000)}`
+            };
+            
+            showResponse('res-cdn', 'code-cdn', responseData);
+        });
+
+    </script>
+</body>
+</html>
